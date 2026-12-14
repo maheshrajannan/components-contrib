@@ -90,7 +90,8 @@ func (consumer *consumer) ConsumeClaim(session sarama.ConsumerGroupSession, clai
 						consumer.k.logger.Debugf("Kafka bulk flush: reason=count topic=%s partition=%d size=%d", topic, partition, len(messages))
 						_ = consumer.flushBulkMessages(claim, messages, session, handlerConfig.BulkHandler, b, ct) //nolint:errcheck // legacy behavior preserved
 						messages = messages[:0]
-						ticker.Reset(time.Duration(handlerConfig.SubscribeConfig.MaxAwaitDurationMs) * time.Millisecond)
+						ticker.Reset(time.Duration(maxAwaitMs) * time.Millisecond)
+						consumer.k.logger.Debugf("Kafka bulk timer reset: topic=%s partition=%d next=%dms", topic, partition, maxAwaitMs)
 					}
 				}
 				consumer.mutex.Unlock()
